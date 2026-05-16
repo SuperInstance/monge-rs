@@ -9,7 +9,7 @@ repository = "https://github.com/SuperInstance/monge-rs"
 documentation = "https://docs.rs/monge-rs"
 readme = "README.md"
 keywords = ["monge", "geometry", "consensus", "fleet", "constraint"]
-categories = ["science::mathematics", "mathematics::geometry"]
+categories = ["algorithms"]
 
 [dependencies]
 nalgebra = "0.33"
