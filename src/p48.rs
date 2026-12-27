@@ -46,7 +46,11 @@ pub const PRIMITIVE_TRIPLES: [Triple; 6] = [
     Triple { a: 8, b: 15, c: 17 },
     Triple { a: 7, b: 24, c: 25 },
     Triple { a: 9, b: 40, c: 41 },
-    Triple { a: 11, b: 60, c: 61 },
+    Triple {
+        a: 11,
+        b: 60,
+        c: 61,
+    },
 ];
 
 /// Generate all 48 direction vectors from the 6 primitive triples.
@@ -197,10 +201,7 @@ mod tests {
 
         // Check that all vectors are non-zero
         for d in &dirs {
-            assert!(
-                d.x != 0 || d.y != 0,
-                "Direction vector should be non-zero"
-            );
+            assert!(d.x != 0 || d.y != 0, "Direction vector should be non-zero");
         }
 
         // Check that each triple generates exactly 8 unique directions

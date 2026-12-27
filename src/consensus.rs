@@ -26,9 +26,9 @@
 //!
 //! For equal radii, λ = 2/3, giving exponential convergence.
 
-use nalgebra::Vector2;
 use crate::geometry::Circle;
 use crate::homothetic::{external_homothetic_center, triangle_area};
+use nalgebra::Vector2;
 
 /// A consensus agent with position and trust radius.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -77,10 +77,7 @@ pub fn zero_holonomy_area(agents: &[Agent; 3]) -> Option<f64> {
 /// The update uses the homothetic center positions as attractors.
 ///
 /// Returns the updated positions and the remaining holonomy.
-pub fn consensus_step(
-    agents: &[Agent; 3],
-    step_size: f64,
-) -> ([Vector2<f64>; 3], Option<f64>) {
+pub fn consensus_step(agents: &[Agent; 3], step_size: f64) -> ([Vector2<f64>; 3], Option<f64>) {
     let c1 = agents[0].as_circle();
     let c2 = agents[1].as_circle();
     let c3 = agents[2].as_circle();
@@ -108,11 +105,7 @@ pub fn consensus_step(
 
 /// Run the consensus protocol for `n` steps, returning the trajectory
 /// of holonomy values.
-pub fn simulate_consensus(
-    agents: &[Agent; 3],
-    steps: usize,
-    step_size: f64,
-) -> Vec<f64> {
+pub fn simulate_consensus(agents: &[Agent; 3], steps: usize, step_size: f64) -> Vec<f64> {
     let mut current = *agents;
     let mut holonomies = Vec::with_capacity(steps);
 

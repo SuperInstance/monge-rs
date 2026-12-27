@@ -45,8 +45,8 @@
 //! - [`consensus`] — zero holonomy consensus protocol
 //! - [`p48`] — Pythagorean48 verification framework
 
+pub mod consensus;
 pub mod geometry;
 pub mod homothetic;
-pub mod radical_axis;
-pub mod consensus;
 pub mod p48;
+pub mod radical_axis;

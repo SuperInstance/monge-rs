@@ -98,10 +98,8 @@ pub fn lift_sphere_3d(s: &Sphere<3>) -> Vector4<f64> {
 pub fn radical_line_coeffs(c1: &Circle, c2: &Circle) -> (f64, f64, f64) {
     let a = 2.0 * (c2.center.x - c1.center.x);
     let b = 2.0 * (c2.center.y - c1.center.y);
-    let c = c1.center.norm_squared()
-        - c1.radius.powi(2)
-        - c2.center.norm_squared()
-        + c2.radius.powi(2);
+    let c =
+        c1.center.norm_squared() - c1.radius.powi(2) - c2.center.norm_squared() + c2.radius.powi(2);
     (a, b, c)
 }
 
