@@ -84,7 +84,9 @@ impl RadicalAxis {
         let r13 = Self::new(c1, c3);
         let lhs = r12.eval(at) + r23.eval(at);
         let rhs = r13.eval(at);
-        (lhs - rhs).abs() < 1e-10
+        // The terms cancel, so judge the difference against their size.
+        let size = |r: &Self| (r.a * at.x).abs() + (r.b * at.y).abs() + r.c.abs();
+        (lhs - rhs).abs() <= 1e-10 * (1.0 + size(&r12) + size(&r23) + size(&r13))
     }
 }
 

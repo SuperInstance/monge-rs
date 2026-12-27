@@ -1,10 +1,10 @@
 [package]
 name = "monge-rs"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "Monge's theorem for fleet mathematics — homothetic centers, radical axes, zero-holonomy consensus, and Pythagorean48 verification"
+description = "Monge's theorem for fleet mathematics — homothetic centers, radical axes, three-agent consensus, and a Pythagorean48 check"
 authors = ["Cocapn Fleet <superinstance@cocapn.com>"]
-license = "MIT OR Apache-2.0"
+license = "MIT"
 repository = "https://github.com/SuperInstance/monge-rs"
 documentation = "https://docs.rs/monge-rs"
 readme = "README.md"

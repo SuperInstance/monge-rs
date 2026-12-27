@@ -7,9 +7,7 @@ use monge_rs::geometry::Circle;
 use monge_rs::homothetic::{
     external_homothetic_center, external_triple, internal_homothetic_center, monge_collinear_area,
 };
-use monge_rs::p48::{
-    all_48_directions, int_det, verify_all_pairs, verify_zero_drift, PRIMITIVE_TRIPLES,
-};
+use monge_rs::p48::{all_48_directions, int_det, verify_all_pairs, verify_zero_drift};
 use monge_rs::radical_axis::RadicalAxis;
 use nalgebra::Vector2;
 

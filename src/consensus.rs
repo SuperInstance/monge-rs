@@ -1,33 +1,18 @@
-//! Zero-holonomy consensus — a Lyapunov-based distributed consensus protocol
-//! using Monge's theorem geometry.
+//! Three agents that move towards each other, with trust radii as weights.
 //!
-//! ## Model
+//! Each step moves every agent part of the way to the mean of the internal
+//! homothetic centres it shares with the other two. Those centres lie between
+//! the two agents, so no agent leaves the triangle they start in. For equal
+//! radii the distance of each agent from the centroid is multiplied by
+//! `1 - 3 * step_size / 4` per step.
 //!
-//! Each agent i has:
-//! - Position pᵢ ∈ ℝ²
-//! - Trust radius rᵢ (influence radius)
-//!
-//! For each pair (i, j), compute the external homothetic center S_{ij}.
-//! For three agents, the **holonomy** is the area of triangle
-//! (S₁₂, S₂₃, S₃₁).  By Monge's theorem, when agents are stationary with
-//! consistent radii, this area is zero — the three external centers are
-//! collinear.
-//!
-//! The **zero holonomy protocol** uses this area as a Lyapunov function:
-//! agents move to drive the holonomy to zero, achieving consensus on
-//! a common line (the Monge line).
-//!
-//! ## Convergence
-//!
-//! The holonomy area contracts by factor λ per step, where:
-//! ```text
-//! λ = max_i,j (rᵢ + rⱼ) / (rᵢ + rⱼ + common_trust_gap)
-//! ```
-//!
-//! For equal radii, λ = 2/3, giving exponential convergence.
+//! The "holonomy area" is the area of the triangle of the three *external*
+//! centres. By Monge's theorem those are collinear, so the area is zero up to
+//! rounding for any positions. It does not measure agreement: use the distances
+//! between the agents for that. It is not known (`None`) with equal radii.
 
 use crate::geometry::Circle;
-use crate::homothetic::{external_homothetic_center, triangle_area};
+use crate::homothetic::{external_homothetic_center, internal_homothetic_center, triangle_area};
 use nalgebra::Vector2;
 
 /// A consensus agent with position and trust radius.
@@ -52,13 +37,9 @@ impl Agent {
     }
 }
 
-/// Compute the zero holonomy area for three agents.
-///
-/// This is the area of the triangle formed by the three pairwise external
-/// homothetic centers.  A non-zero value measures how far the agents are
-/// from consensus.
-///
-/// Returns `None` if any pair has equal trust radii (centers at infinity).
+/// Area of the triangle of the three external homothetic centres: zero up to
+/// rounding, by Monge's theorem. `None` when two radii are equal. With nearly
+/// equal radii the centres are very far away and the value is rounding error.
 pub fn zero_holonomy_area(agents: &[Agent; 3]) -> Option<f64> {
     let c1 = agents[0].as_circle();
     let c2 = agents[1].as_circle();
@@ -71,63 +52,53 @@ pub fn zero_holonomy_area(agents: &[Agent; 3]) -> Option<f64> {
     Some(triangle_area(&s12, &s23, &s31))
 }
 
-/// One step of the zero-holonomy consensus protocol.
+/// One step. Returns the new positions and the holonomy area before the step.
 ///
-/// Each agent moves along the gradient that reduces the holonomy area.
-/// The update uses the homothetic center positions as attractors.
-///
-/// Returns the updated positions and the remaining holonomy.
+/// `step_size` must be in `0.0..=1.0`. Otherwise nothing moves and the area is
+/// `None`.
 pub fn consensus_step(agents: &[Agent; 3], step_size: f64) -> ([Vector2<f64>; 3], Option<f64>) {
+    if !(0.0..=1.0).contains(&step_size) {
+        return (
+            [agents[0].position, agents[1].position, agents[2].position],
+            None,
+        );
+    }
     let c1 = agents[0].as_circle();
     let c2 = agents[1].as_circle();
     let c3 = agents[2].as_circle();
 
-    // Get external homothetic centers (if any pair has equal radii,
-    // use the midpoint as a fallback for that pair)
-    let s12 = external_homothetic_center(&c1, &c2)
-        .unwrap_or((agents[0].position + agents[1].position) / 2.0);
-    let s23 = external_homothetic_center(&c2, &c3)
-        .unwrap_or((agents[1].position + agents[2].position) / 2.0);
-    let s31 = external_homothetic_center(&c3, &c1)
-        .unwrap_or((agents[2].position + agents[0].position) / 2.0);
+    let s12 = internal_homothetic_center(&c1, &c2);
+    let s23 = internal_homothetic_center(&c2, &c3);
+    let s31 = internal_homothetic_center(&c3, &c1);
 
-    // Compute holonomy before update
-    let holonomy = triangle_area(&s12, &s23, &s31);
-
-    // Each agent moves toward the midpoint of its two homothetic centers
-    // (the gradient direction for holonomy reduction)
     let new_p0 = agents[0].position + step_size * (s12 + s31 - 2.0 * agents[0].position) / 2.0;
     let new_p1 = agents[1].position + step_size * (s12 + s23 - 2.0 * agents[1].position) / 2.0;
     let new_p2 = agents[2].position + step_size * (s23 + s31 - 2.0 * agents[2].position) / 2.0;
 
-    ([new_p0, new_p1, new_p2], Some(holonomy))
+    ([new_p0, new_p1, new_p2], zero_holonomy_area(agents))
 }
 
-/// Run the consensus protocol for `n` steps, returning the trajectory
-/// of holonomy values.
+/// Run `steps` steps and return the holonomy areas that could be computed.
 pub fn simulate_consensus(agents: &[Agent; 3], steps: usize, step_size: f64) -> Vec<f64> {
+    if !(0.0..=1.0).contains(&step_size) {
+        return Vec::new();
+    }
     let mut current = *agents;
-    let mut holonomies = Vec::with_capacity(steps);
+    // Not `with_capacity(steps)`: a huge `steps` must not allocate up front.
+    let mut holonomies = Vec::new();
 
     for _ in 0..steps {
         let (new_positions, holonomy_opt) = consensus_step(&current, step_size);
         if let Some(h) = holonomy_opt {
             holonomies.push(h);
         }
-        // Update positions for next step
-        current = [
-            Agent::new(new_positions[0], current[0].trust_radius),
-            Agent::new(new_positions[1], current[1].trust_radius),
-            Agent::new(new_positions[2], current[2].trust_radius),
-        ];
+        for (agent, position) in current.iter_mut().zip(new_positions) {
+            agent.position = position;
+        }
     }
 
     holonomies
 }
-
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
 
 #[cfg(test)]
 mod tests {
