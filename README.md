@@ -4,7 +4,7 @@
 [![docs.rs](https://img.shields.io/docsrs/monge-rs)](https://docs.rs/monge-rs)
 
 Monge's theorem for fleet mathematics — homothetic centers, radical axes,
-zero-holonomy consensus, and Pythagorean48 verification.
+three-agent consensus, and a Pythagorean48 check.
 
 Designed to integrate with Forgemaster's constraint theory (jc1-ct-bridge).
 
@@ -22,9 +22,9 @@ theorem and several generalizations for multi-agent consensus and fleet geometry
   collinearity verification
 - **radical_axis** — Radical axis as a 1-cocycle in Čech cohomology, radical
   center computation
-- **consensus** — Zero-holonomy Lyapunov consensus protocol using Monge
-  geometry for multi-agent systems
-- **p48** — Pythagorean48: zero-drift verification across 48 lattice
+- **consensus** — Three agents moving towards each other
+  using homothetic centers
+- **p48** — Pythagorean48: a collinearity check across 48 lattice
   directions from 6 primitive Pythagorean triples
 
 ## Quick Start
@@ -50,16 +50,19 @@ assert!(area < 1e-10);
 
 ## Zero-Holonomy Consensus
 
-Three agents with positions and trust radii converge to a common line
-(the Monge line) through the zero-holonomy protocol. Holonomy measures
-the area of the triangle formed by external homothetic centers —
-convergence is exponential with contraction factor λ = 2/3 for equal
-radii.
+Three agents with positions and trust radii move towards each other, each
+towards the internal homothetic centres it shares with the other two. For equal
+radii the distance from the centroid is multiplied by `1 - 3 * step_size / 4`
+per step.
+
+The "holonomy" number is the area of the triangle formed by the external
+homothetic centres. Monge's theorem makes it zero for any positions, so it is a
+check of the arithmetic and does not measure agreement.
 
 ## Pythagorean48
 
-Verifies zero-drift Monge consistency across 48 lattice directions
-generated from the 6 primitive Pythagorean triples with c ≤ 37:
+Checks Monge collinearity, within rounding, across 48 lattice directions
+generated from 6 primitive Pythagorean triples:
 
 | (a, b, c)      | Directions |
 |----------------|------------|
@@ -73,4 +76,4 @@ generated from the 6 primitive Pythagorean triples with c ≤ 37:
 
 ## License
 
-MIT OR Apache-2.0
+MIT

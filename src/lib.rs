@@ -12,8 +12,8 @@
 //!
 //! - **Homothetic centers** — external and internal for pairs of circles
 //! - **Radical axes** — as 1-cocycles in Čech cohomology
-//! - **Zero Holonomy Consensus** — a Lyapunov-based distributed consensus protocol
-//! - **Pythagorean48** — zero-drift verification using 48 lattice directions
+//! - **Zero Holonomy Consensus** — three agents moving towards each other
+//! - **Pythagorean48** — a Monge collinearity check using 48 lattice directions
 //! - **nD Lassak generalization** — Monge's theorem in higher dimensions
 //!
 //! ## Quick Start
@@ -45,8 +45,8 @@
 //! - [`consensus`] — zero holonomy consensus protocol
 //! - [`p48`] — Pythagorean48 verification framework
 
+pub mod consensus;
 pub mod geometry;
 pub mod homothetic;
-pub mod radical_axis;
-pub mod consensus;
 pub mod p48;
+pub mod radical_axis;

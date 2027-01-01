@@ -11,8 +11,8 @@
 //! circles are collinear, and the three *internal* centers lie on the same
 //! line as each pair's corresponding external center.
 
-use nalgebra::Vector2;
 use crate::geometry::Circle;
+use nalgebra::Vector2;
 
 /// Compute the external homothetic center of two circles.
 ///
@@ -82,13 +82,9 @@ pub fn internal_triple(
 ///
 /// Returns the area of the triangle formed by the three centers.
 /// If they are collinear, this area should be zero (within numerical tolerance).
-pub fn monge_collinear_area(
-    c1: &Circle,
-    c2: &Circle,
-    c3: &Circle,
-) -> Result<f64, &'static str> {
-    let (s12, s23, s31) = external_triple(c1, c2, c3)
-        .ok_or("Equal radii — external centers at infinity")?;
+pub fn monge_collinear_area(c1: &Circle, c2: &Circle, c3: &Circle) -> Result<f64, &'static str> {
+    let (s12, s23, s31) =
+        external_triple(c1, c2, c3).ok_or("Equal radii — external centers at infinity")?;
     Ok(triangle_area(&s12, &s23, &s31))
 }
 

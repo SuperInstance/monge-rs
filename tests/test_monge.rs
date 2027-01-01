@@ -2,15 +2,15 @@
 //! Monge's theorem, the zero-holonomy consensus protocol, and
 //! Pythagorean48 consistency.
 
-use nalgebra::{Vector2, Vector3, Vector4};
+use monge_rs::consensus::{consensus_step, simulate_consensus, zero_holonomy_area, Agent};
 use monge_rs::geometry::Circle;
 use monge_rs::homothetic::{
-    external_homothetic_center, external_triple, internal_homothetic_center,
-    monge_collinear_area, triangle_area,
+    external_homothetic_center, external_triple, internal_homothetic_center, monge_collinear_area,
+    triangle_area,
 };
+use monge_rs::p48::{all_48_directions, int_det, verify_all_pairs, verify_zero_drift};
 use monge_rs::radical_axis::RadicalAxis;
-use monge_rs::consensus::{zero_holonomy_area, Agent, simulate_consensus, consensus_step};
-use monge_rs::p48::{verify_all_pairs, verify_zero_drift, all_48_directions, int_det};
+use nalgebra::{Vector2, Vector3, Vector4};
 
 // ---------------------------------------------------------------------------
 // Monge's theorem — core verification
@@ -25,16 +25,12 @@ fn test_monge_classic_configuration() {
         Circle::new(Vector2::new(2.0, 4.0), 1.5),
     ];
 
-    let (s12, s23, s31) = external_triple(&circles[0], &circles[1], &circles[2])
-        .expect("All radii distinct");
+    let (s12, s23, s31) =
+        external_triple(&circles[0], &circles[1], &circles[2]).expect("All radii distinct");
 
     // These three points must be collinear
     let area = triangle_area(&s12, &s23, &s31);
-    assert!(
-        area < 1e-10,
-        "Monge collinearity failed: area = {}",
-        area
-    );
+    assert!(area < 1e-10, "Monge collinearity failed: area = {}", area);
 }
 
 #[test]
@@ -69,24 +65,15 @@ fn test_collinear_area_monte_carlo() {
     // Test 10 random circle configurations
     for _ in 0..10 {
         let c1 = Circle::new(
-            Vector2::new(
-                rand::random::<f64>() * 10.0,
-                rand::random::<f64>() * 10.0,
-            ),
+            Vector2::new(rand::random::<f64>() * 10.0, rand::random::<f64>() * 10.0),
             0.5 + rand::random::<f64>() * 2.0,
         );
         let c2 = Circle::new(
-            Vector2::new(
-                rand::random::<f64>() * 10.0,
-                rand::random::<f64>() * 10.0,
-            ),
+            Vector2::new(rand::random::<f64>() * 10.0, rand::random::<f64>() * 10.0),
             0.5 + rand::random::<f64>() * 2.0,
         );
         let c3 = Circle::new(
-            Vector2::new(
-                rand::random::<f64>() * 10.0,
-                rand::random::<f64>() * 10.0,
-            ),
+            Vector2::new(rand::random::<f64>() * 10.0, rand::random::<f64>() * 10.0),
             0.5 + rand::random::<f64>() * 2.0,
         );
 

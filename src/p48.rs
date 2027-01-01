@@ -1,11 +1,11 @@
-//! Pythagorean48 — a verification framework for zero-drift Monge consistency
+//! Pythagorean48 — a check of Monge collinearity
 //! in 48 lattice directions derived from 6 primitive Pythagorean triples.
 //!
 //! ## Background
 //!
 //! A **Pythagorean triple** (a, b, c) satisfies a² + b² = c².
 //! The **48 directions** arise from:
-//! - 6 primitive triples with c ≤ 37
+//! - 6 primitive triples
 //! - Each triple generates 8 directions from sign flips of (a, b) and (b, a)
 //!
 //! ## The 6 Primitive Triples
@@ -20,7 +20,7 @@
 //!
 //! ## Zero Drift
 //!
-//! "Zero drift" means that for all 17,296 unordered pairs of the 48 direction
+//! "Zero drift" means that for all 17,296 unordered triples of the 48 direction
 //! vectors, the triple product (cross product in ℝ³) satisfies Monge consistency:
 //! the collinearity of external homothetic centers holds for circles aligned
 //! along these directions.
@@ -39,14 +39,18 @@ pub struct Triple {
     pub c: i64,
 }
 
-/// The 6 primitive Pythagorean triples with c ≤ 37.
+/// The 6 primitive Pythagorean triples.
 pub const PRIMITIVE_TRIPLES: [Triple; 6] = [
     Triple { a: 3, b: 4, c: 5 },
     Triple { a: 5, b: 12, c: 13 },
     Triple { a: 8, b: 15, c: 17 },
     Triple { a: 7, b: 24, c: 25 },
     Triple { a: 9, b: 40, c: 41 },
-    Triple { a: 11, b: 60, c: 61 },
+    Triple {
+        a: 11,
+        b: 60,
+        c: 61,
+    },
 ];
 
 /// Generate all 48 direction vectors from the 6 primitive triples.
@@ -90,7 +94,7 @@ pub fn are_collinear(u: &Vector2<i64>, v: &Vector2<i64>) -> bool {
     int_det(u, v) == 0
 }
 
-/// Verify that for all 48×47/2 = 1728 pairs of direction vectors,
+/// Verify that for all 48×47/2 = 1128 pairs of direction vectors,
 /// the 2×2 determinants satisfy Pythagorean consistency.
 ///
 /// Specifically, checks that:
@@ -173,7 +177,7 @@ pub fn verify_zero_drift() -> bool {
 /// Returns a map from primitive triple index to the 8 direction vectors.
 pub fn directions_by_triple() -> Vec<Vec<Vector2<i64>>> {
     let dirs = all_48_directions();
-    let mut groups: Vec<Vec<Vector2<i64>>> = vec![Vec::with_capacity(8); 6];
+    let mut groups: Vec<Vec<Vector2<i64>>> = (0..6).map(|_| Vec::with_capacity(8)).collect();
 
     for (i, &d) in dirs.iter().enumerate() {
         groups[i / 8].push(d);
@@ -197,10 +201,7 @@ mod tests {
 
         // Check that all vectors are non-zero
         for d in &dirs {
-            assert!(
-                d.x != 0 || d.y != 0,
-                "Direction vector should be non-zero"
-            );
+            assert!(d.x != 0 || d.y != 0, "Direction vector should be non-zero");
         }
 
         // Check that each triple generates exactly 8 unique directions
@@ -263,7 +264,7 @@ mod tests {
 
     #[test]
     fn test_cross_triple_collinearity() {
-        let dirs = all_48_directions();
+        let _dirs = all_48_directions();
         let groups = directions_by_triple();
 
         // Directions from different triples should never be collinear

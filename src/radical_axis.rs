@@ -15,8 +15,8 @@
 //! is exactly the cohomological reason that the three external homothetic
 //! centers are collinear.
 
-use nalgebra::Vector2;
 use crate::geometry::Circle;
+use nalgebra::Vector2;
 
 /// Represents the radical axis (line) between two circles.
 ///
@@ -38,9 +38,7 @@ impl RadicalAxis {
     pub fn new(c1: &Circle, c2: &Circle) -> Self {
         let a = 2.0 * (c2.center.x - c1.center.x);
         let b = 2.0 * (c2.center.y - c1.center.y);
-        let c = c1.center.norm_squared()
-            - c1.radius.powi(2)
-            - c2.center.norm_squared()
+        let c = c1.center.norm_squared() - c1.radius.powi(2) - c2.center.norm_squared()
             + c2.radius.powi(2);
         Self { a, b, c }
     }
@@ -86,17 +84,15 @@ impl RadicalAxis {
         let r13 = Self::new(c1, c3);
         let lhs = r12.eval(at) + r23.eval(at);
         let rhs = r13.eval(at);
-        (lhs - rhs).abs() < 1e-10
+        // The terms cancel, so judge the difference against their size.
+        let size = |r: &Self| (r.a * at.x).abs() + (r.b * at.y).abs() + r.c.abs();
+        (lhs - rhs).abs() <= 1e-10 * (1.0 + size(&r12) + size(&r23) + size(&r13))
     }
 }
 
 /// The radical center of three circles — the unique point where all three
 /// radical axes intersect.  Returns `None` if two are parallel.
-pub fn radical_center(
-    c1: &Circle,
-    c2: &Circle,
-    c3: &Circle,
-) -> Option<Vector2<f64>> {
+pub fn radical_center(c1: &Circle, c2: &Circle, c3: &Circle) -> Option<Vector2<f64>> {
     let r12 = RadicalAxis::new(c1, c2);
     let r23 = RadicalAxis::new(c2, c3);
     // The three axes intersect at a common point (the radical center)
@@ -107,12 +103,7 @@ pub fn radical_center(
 ///
 /// Returns (f_{12}(x), f_{23}(x), f_{13}(x)) where f_{ij} = p_i - p_j.
 /// The cocycle condition is f_{12} + f_{23} = f_{13}.
-pub fn cocycle_values(
-    c1: &Circle,
-    c2: &Circle,
-    c3: &Circle,
-    x: &Vector2<f64>,
-) -> (f64, f64, f64) {
+pub fn cocycle_values(c1: &Circle, c2: &Circle, c3: &Circle, x: &Vector2<f64>) -> (f64, f64, f64) {
     let f12 = c1.power(x) - c2.power(x);
     let f23 = c2.power(x) - c3.power(x);
     let f13 = c1.power(x) - c3.power(x);

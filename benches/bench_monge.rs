@@ -2,14 +2,14 @@
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
 
-use nalgebra::Vector2;
+use monge_rs::consensus::{consensus_step, simulate_consensus, zero_holonomy_area, Agent};
 use monge_rs::geometry::Circle;
 use monge_rs::homothetic::{
-    external_homothetic_center, internal_homothetic_center, external_triple, monge_collinear_area,
+    external_homothetic_center, external_triple, internal_homothetic_center, monge_collinear_area,
 };
+use monge_rs::p48::{all_48_directions, int_det, verify_all_pairs, verify_zero_drift};
 use monge_rs::radical_axis::RadicalAxis;
-use monge_rs::consensus::{zero_holonomy_area, Agent, simulate_consensus, consensus_step};
-use monge_rs::p48::{all_48_directions, verify_all_pairs, verify_zero_drift, int_det, PRIMITIVE_TRIPLES};
+use nalgebra::Vector2;
 
 fn bench_homothetic_center(c: &mut Criterion) {
     let c1 = Circle::new(Vector2::new(0.0, 0.0), 1.0);
@@ -74,22 +74,16 @@ fn bench_consensus(c: &mut Criterion) {
 }
 
 fn bench_p48(c: &mut Criterion) {
-    c.bench_function("p48_all_directions", |b| {
-        b.iter(all_48_directions)
-    });
+    c.bench_function("p48_all_directions", |b| b.iter(all_48_directions));
 
     let dirs = all_48_directions();
     c.bench_function("p48_int_det_pair", |b| {
         b.iter(|| int_det(black_box(&dirs[0]), black_box(&dirs[1])))
     });
 
-    c.bench_function("p48_verify_all_pairs", |b| {
-        b.iter(verify_all_pairs)
-    });
+    c.bench_function("p48_verify_all_pairs", |b| b.iter(verify_all_pairs));
 
-    c.bench_function("p48_verify_zero_drift", |b| {
-        b.iter(verify_zero_drift)
-    });
+    c.bench_function("p48_verify_zero_drift", |b| b.iter(verify_zero_drift));
 }
 
 criterion_group!(
